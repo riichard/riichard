@@ -1,0 +1,21 @@
+{{- /*
+  Interactive glTF viewer (three.js). Usage:
+    {{< model src="shroud.glb" caption="..." download="files.zip" >}}
+  Colours come from the glTF materials.
+*/ -}}
+{{- $id := printf "model-%d" .Ordinal -}}
+{{- $src := (.Page.Resources.GetMatch (.Get "src")).RelPermalink -}}
+<figure class="model-figure">
+  <div class="model-view" id="{{ $id }}" data-src="{{ $src }}"
+       style="position:relative;aspect-ratio:16/10;overflow:hidden"
+       role="img" aria-label="{{ .Get "caption" }}">
+    <span class="model-hint">drag to rotate · scroll to zoom</span>
+    <noscript><span class="model-hint">3D view needs JavaScript.</span></noscript>
+  </div>
+  <figcaption>
+    {{ .Get "caption" }}
+    {{ with .Get "download" }}{{ with $.Page.Resources.GetMatch . }}
+      · <a href="{{ .RelPermalink }}" download>download STL + STEP ({{ div (float (len .Content)) 1048576 | lang.FormatNumber 1 }} MB)</a>
+    {{ end }}{{ end }}
+  </figcaption>
+</figure>

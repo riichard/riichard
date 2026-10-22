@@ -1,0 +1,94 @@
+{{- /* three.js viewer for the model shortcode; included once by baseof. */ -}}
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function start(el) {
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  } catch (e) {
+    el.querySelector(".model-hint").textContent = "3D view needs WebGL.";
+    return;
+  }
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  // Absolutely positioned so the canvas never feeds back into the box's size.
+  Object.assign(renderer.domElement.style, {
+    position: "absolute", inset: "0", width: "100%", height: "100%", display: "block",
+  });
+  el.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(35, 1, 0.001, 100);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f96, 2.2));
+  const key = new THREE.DirectionalLight(0xffffff, 2.0);
+  key.position.set(1, 2, 1.5);
+  scene.add(key);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.autoRotate = !still;
+  controls.autoRotateSpeed = 0.8;
+  controls.addEventListener("start", () => (controls.autoRotate = false));
+
+  const resize = () => {
+    const w = el.clientWidth, h = Math.round(w * 10 / 16);
+    if (!w) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  };
+  new ResizeObserver(resize).observe(el);
+  resize();
+
+  new GLTFLoader().load(el.dataset.src, (gltf) => {
+    const root = gltf.scene;
+    root.traverse((o) => {
+      if (o.isMesh) Object.assign(o.material, { metalness: 0, roughness: 0.65 });
+    });
+    const box = new THREE.Box3().setFromObject(root);
+    const size = box.getSize(new THREE.Vector3());
+
+    const center = box.getCenter(new THREE.Vector3());
+    root.position.sub(center);
+    scene.add(root);
+    const r = size.length() / 2;
+    camera.position.set(r * 1.75, r * 1.35, r * 2.1);
+    controls.target.set(0, 0, 0);
+    controls.update();
+  }, undefined, () => {
+    el.querySelector(".model-hint").textContent = "Could not load the 3D model.";
+  });
+
+  renderer.setAnimationLoop(() => {
+    controls.update();
+    renderer.render(scene, camera);
+  });
+}
+
+// Start each viewer once it comes within 300px of the viewport.
+const pending = new Set(document.querySelectorAll(".model-view"));
+function check() {
+  for (const el of pending) {
+    const r = el.getBoundingClientRect();
+    if (r.top < innerHeight + 300 && r.bottom > -300) { pending.delete(el); start(el); }
+  }
+  if (!pending.size) {
+    removeEventListener("scroll", check);
+    removeEventListener("resize", check);
+  }
+}
+addEventListener("scroll", check, { passive: true });
+addEventListener("resize", check);
+check();
+</script>
