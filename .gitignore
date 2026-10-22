@@ -8,3 +8,7 @@ todo.md
 images/originals/
 node_modules
 node_modules/
+hugo/public/
+hugo/resources/
+hugo/.hugo_build.lock
+hugo/hugo_stats.json

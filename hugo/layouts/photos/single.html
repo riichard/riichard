@@ -1,0 +1,31 @@
+{{ define "main" }}
+<article class="album">
+  <div class="project-meta">
+    <span class="project-breadcrumb">
+      <a href="{{ "/photos/" | relURL }}" class="accent">/photos</a> / {{ .File.BaseFileName }}
+    </span>
+  </div>
+
+  <h1>{{ .Title }}</h1>
+  <div class="album-info">
+    {{ with .Params.location }}<span>{{ . }}</span><span class="album-sep">|</span>{{ end }}
+    {{ with .Params.date_taken }}<span>{{ . }}</span><span class="album-sep">|</span>{{ end }}
+    <span>{{ len (.Resources.Match "*.{jpg,jpeg,png,webp}") }} photos</span>
+  </div>
+  {{ with .Description }}<p class="hero-sub">{{ . }}</p>{{ end }}
+
+  <div class="photo-grid">
+    {{ range .Resources.Match "*.{jpg,jpeg,png,webp}" }}
+    {{ if ne .Name "cover.jpg" }}
+    <figure class="photo-item" id="{{ .Name | urlize }}">
+      {{ $img := .Fit "1200x800" }}
+      <img src="{{ $img.RelPermalink }}" alt="{{ with .Params.caption }}{{ . }}{{ else }}{{ .Name }}{{ end }}" loading="lazy" width="{{ $img.Width }}" height="{{ $img.Height }}">
+      <figcaption>
+        <span>{{ with .Params.caption }}{{ . }}{{ else }}{{ .Name }}{{ end }}</span>
+      </figcaption>
+    </figure>
+    {{ end }}
+    {{ end }}
+  </div>
+</article>
+{{ end }}

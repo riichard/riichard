@@ -1,0 +1,28 @@
+baseURL = 'https://riichard.com/'
+defaultContentLanguage = 'en'
+title = 'Richard Kraaijenhagen'
+
+[build]
+  writeStats = true
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true
+
+[params]
+  description = 'Building things across domains — plasma physics, food science, electronics, software.'
+  author = 'Richard Kraaijenhagen'
+
+disableKinds = ['taxonomy', 'term']
+
+[outputs]
+  home = ['html']
+
+[imaging]
+  quality = 85
+  resampleFilter = 'Lanczos'
+  [imaging.exif]
+    disableDate = false
+    disableLatLong = true
+    includeFields = 'DateTime|ImageDescription'

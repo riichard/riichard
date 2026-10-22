@@ -1,0 +1,30 @@
+{{ define "main" }}
+<article class="project">
+  <div class="project-meta">
+    <span class="project-breadcrumb">
+      {{ with .Params.tag }}{{ . }}{{ else }}project{{ end }} / {{ .File.BaseFileName }}.md
+    </span>
+  </div>
+
+  <h1>{{ .Title }}</h1>
+  {{ with .Params.tagline }}<p class="project-tagline">{{ . }}</p>{{ end }}
+
+  {{ with .Resources.GetMatch "cover.*" }}
+    {{ $hero := .Fit "1200x800" }}
+    <div class="project-hero-wrap">
+      <img class="project-hero" src="{{ $hero.RelPermalink }}" alt="{{ $.Title }}" width="{{ $hero.Width }}" height="{{ $hero.Height }}">
+      <span class="fig-label">fig.01</span>
+    </div>
+  {{ end }}
+
+  <div class="project-content">
+    {{ .Content }}
+  </div>
+
+  {{ with .Params.repo }}
+  <div class="project-cta">
+    <a href="{{ . }}">view source →</a>
+  </div>
+  {{ end }}
+</article>
+{{ end }}

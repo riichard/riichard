@@ -1,0 +1,34 @@
+{{ define "main" }}
+<section class="hero">
+  <div class="hero-comment">// builds & field notes — one wall</div>
+  <h1>Photos</h1>
+  <p class="hero-sub">Tokamak visits, conferences, events — each album has shareable individual image URLs.</p>
+</section>
+
+<section class="album-grid">
+  {{ range .Pages }}
+  <a class="album-card" href="{{ .RelPermalink }}">
+    <div class="album-image">
+      {{ with .Resources.GetMatch "cover.*" }}
+        {{ $thumb := .Fill "600x450" }}
+        <img src="{{ $thumb.RelPermalink }}" alt="{{ $.Title }}" loading="lazy" width="600" height="450">
+      {{ else }}
+        <div class="album-stack">
+          <div class="stack-back"></div>
+          <div class="stack-mid"></div>
+          <div class="stack-front">
+            <span class="album-badge">ALBUM · {{ len ($.Resources.Match "*.{jpg,jpeg,png,webp}") }}</span>
+            {{ with .Params.location }}<span class="fig-name">{{ . }}</span>{{ end }}
+          </div>
+        </div>
+      {{ end }}
+    </div>
+    <div class="card-body">
+      <div class="card-title">{{ .Title }}</div>
+      {{ with .Description }}<div class="card-blurb">{{ . }}</div>{{ end }}
+      <div class="card-tag">{{ len (.Resources.Match "*.{jpg,jpeg,png,webp}") }} photos · view album →</div>
+    </div>
+  </a>
+  {{ end }}
+</section>
+{{ end }}
